@@ -1,0 +1,106 @@
+# MLOps Docker assignment
+# =============================================================================
+# Docker Hub username:  ridaimran123
+#   Account (Docker):     https://app.docker.com/accounts/ridaimran123
+# Docker Hub image (repository path):  ridaimran123/iris-ml-api
+#   Format:  <username>/<repository>  →  ridaimran123 / iris-ml-api
+#   On hub.docker.com this shows as:  By ridaimran123  •  repository name iris-ml-api
+#   Page:  https://hub.docker.com/r/ridaimran123/iris-ml-api
+# Tag used below:  v1   →  full pull/push name:  ridaimran123/iris-ml-api:v1
+#
+# If hub.docker.com shows "404" or Explore finds nothing for ridaimran123/iris-ml-api:
+#   - The repo is created on the FIRST successful push. Until then, the Hub page 404s.
+#   - You must log in as THIS user (not another account):  docker logout
+#     then  docker login  (Username: ridaimran123, Password: PAT or account password)
+#   - If push says "denied" or "authorization failed", you are logged in as the wrong user.
+# =============================================================================
+
+# --- 1) Train model (screenshot: training output) ---
+cd C:\Users\hamya\Downloads\assignmemnt-2
+python train_model.py
+
+# --- 2) Install deps & run API locally (optional; for testing without Docker) ---
+# pip install -r requirements.txt
+# uvicorn main:app --host 127.0.0.1 --port 8000
+
+# --- 3) Build image (screenshot: docker build) ---
+docker build -t iris-ml-api:local .
+
+# --- 4) Images list (screenshot: docker images) ---
+docker images
+
+# --- 4b) Run container from built image (screenshot: docker ps) ---
+docker rm -f iris-api 2>nul
+docker run -d --name iris-api -p 8000:8000 iris-ml-api:local
+docker ps
+
+# =============================================================================
+# 5) DOCKER PUSH SUCCESS (screenshot: terminal shows pushed layers + digest)
+#    Requires: account at https://hub.docker.com  and  docker login
+#    Login must be ridaimran123 (or push will fail / push to wrong namespace).
+#    Optional: docker logout   (only when switching from another Docker Hub user)
+# =============================================================================
+docker login
+docker tag iris-ml-api:local ridaimran123/iris-ml-api:v1
+docker push ridaimran123/iris-ml-api:v1
+# Pushes to repository ridaimran123/iris-ml-api (owner ridaimran123). Success ends with digest: sha256:....
+# Hub link (same as "By ridaimran123" page): https://hub.docker.com/r/ridaimran123/iris-ml-api
+
+# =============================================================================
+# 6) DOCKER PULL SUCCESS (screenshot: "Status: Downloaded" / "Pull complete")
+#    Run after push, same machine or another (optional: remove local tag first)
+# =============================================================================
+docker pull ridaimran123/iris-ml-api:v1
+# Run the image from Hub (repository ridaimran123/iris-ml-api, tag v1):
+# docker rm -f iris-from-hub 2>nul
+# docker run -d --name iris-from-hub -p 8000:8000 ridaimran123/iris-ml-api:v1
+
+# =============================================================================
+# 7) API PREDICTION RESULT (screenshot: JSON or Swagger /docs "Try it out")
+#    With container or local API on port 8000:
+# =============================================================================
+# PowerShell:
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method POST -ContentType "application/json" -Body '{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}'
+# Example response (yours should look like this):
+# {
+#   "predicted_class": "setosa",
+#   "probabilities": { "setosa": 1.0, "versicolor": 0.0, "virginica": 0.0 }
+# }
+
+# =============================================================================
+# 8) ALL EXECUTED COMMANDS — paste your full terminal transcript below this line
+#    (include every command you ran, in order, with its output if required)
+# =============================================================================
+# --- Example log (edit to match your machine; add sections 5–6 after you run them) ---
+#
+# cd C:\Users\hamya\Downloads\assignmemnt-2
+# python train_model.py
+#    -> Test accuracy: 0.9000
+#    -> Saved model artifact to ...\model.joblib
+#
+# docker build -t iris-ml-api:local .
+# docker images
+# docker rm -f iris-api
+# docker run -d --name iris-api -p 8000:8000 iris-ml-api:local
+# docker ps
+#
+# docker login
+# docker tag iris-ml-api:local ridaimran123/iris-ml-api:v1
+# docker push ridaimran123/iris-ml-api:v1
+#
+# docker pull ridaimran123/iris-ml-api:v1
+#
+# Invoke-RestMethod ... /predict ...  -> predicted_class setosa ...
+#
+# --- Submission checklist ---
+# [ ] Model training output
+# [ ] Docker build command + output
+# [ ] docker images
+# [ ] Running container (docker ps)
+# [ ] docker push success
+# [ ] docker pull success
+# [ ] API prediction result
+# [ ] All executed commands (this file or appendix)
+# [ ] Docker Hub image link in report
+# [ ] GitHub link to source only — do NOT push Docker images to GitHub
